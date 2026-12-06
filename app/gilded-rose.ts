@@ -8,18 +8,23 @@
  * function that writes to an item.
  *
  * The behaviour of the legacy implementation is preserved, including its
- * out-of-spec behaviours (see `decreaseQuality` and the `daysToSell` comment).
+ * out-of-spec behaviours (see `decreaseQuality` and the `daysToSell` comment),
+ * except for the Conjured items, which the kata asks to implement properly.
  */
 
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const AGED_BRIE = 'Aged Brie';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+const CONJURED_PREFIX = 'Conjured';
 
 const MIN_QUALITY = 0;
 const MAX_QUALITY = 50;
 
 /** Quality lost by a standard item over one day. */
 const STANDARD_DEGRADATION = 1;
+
+/** Conjured items degrade twice as fast as standard items. */
+const CONJURED_DEGRADATION = 2;
 
 /** Once the sell date is reached, quality moves twice as fast. */
 const EXPIRED_FACTOR = 2;
@@ -79,7 +84,17 @@ function qualityOfNextDay(name: string, daysToSell: number, quality: number): nu
     return increaseQuality(quality, expiryMultiplier(daysToSell));
   }
 
-  return decreaseQuality(quality, STANDARD_DEGRADATION * expiryMultiplier(daysToSell));
+  return decreaseQuality(quality, degradationPerDay(name) * expiryMultiplier(daysToSell));
+}
+
+/** Quality an item loses over one day, before taking its sell date into account. */
+function degradationPerDay(name: string): number {
+  return isConjured(name) ? CONJURED_DEGRADATION : STANDARD_DEGRADATION;
+}
+
+/** A Conjured item is recognised by the prefix of its name. */
+function isConjured(name: string): boolean {
+  return name.startsWith(CONJURED_PREFIX);
 }
 
 /** Backstage passes gain more quality as the concert gets closer. */
